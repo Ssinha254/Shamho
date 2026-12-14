@@ -3,6 +3,7 @@ import { supabase } from "../lib/supabase";
 type MemberLookupRow = {
   member_id: string;
   member_name: string;
+  member_code: string;
 };
 
 type TechnicianLookupRow = {
@@ -16,7 +17,7 @@ let technicianLookupPromise: Promise<TechnicianLookupRow[]> | null = null;
 const loadMembers = async () => {
   const { data, error } = await supabase
     .from("members")
-    .select("member_id, member_name");
+    .select("member_id, member_name, member_code");
 
   if (error) throw error;
   return (data || []) as MemberLookupRow[];

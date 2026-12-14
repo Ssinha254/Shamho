@@ -1,5 +1,16 @@
 # COMPLETE SUPABASE WORK DONE TILL NOW
 
+## Product categories and activity logs
+
+Apply [the categories and activity migration](supabase/migrations/20261214150000_product_categories_and_activity_logs.sql)
+to the existing Supabase database before deploying the updated frontend. It seeds the category dropdown
+from saved products and adds Feed, Mineral Mixture, and Semen. It also starts recording future inserts,
+updates, deletions, and restorations on the operational tables.
+
+Set `app_metadata.role` to `ADMIN` on existing administrators through a trusted Supabase Auth admin
+operation and have them sign in again so the new claim is in their session. Supabase requires this
+server-controlled claim to create categories and read the activity logs.
+
 ## Current live schema used by the app
 
 Use these exact names in frontend queries and RPCs:

@@ -12,6 +12,7 @@ import {
   BarChart3,
   Wrench,
   MapPin,
+  ScrollText,
 } from "lucide-react";
 import { cn } from "../../utils/format";
 import { useAuth } from "../../providers/AuthProvider";
@@ -40,6 +41,7 @@ const navItems: NavItem[] = [
   { label: "Analytics", path: "/analytics", icon: <BarChart3 size={20} /> },
   { label: "Technicians", path: "/technicians", icon: <Wrench size={20} /> },
   { label: "Locations", path: "/locations", icon: <MapPin size={20} /> },
+  { label: "Logs", path: "/logs", icon: <ScrollText size={20} /> },
 ];
 
 interface MobileSidebarProps {

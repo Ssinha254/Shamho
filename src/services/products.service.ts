@@ -27,6 +27,27 @@ type BatchRow = {
 };
 
 export const productsService = {
+  async getCategories(): Promise<string[]> {
+    const { data, error } = await supabase
+      .from("product_categories")
+      .select("name")
+      .order("name");
+
+    if (error) throw error;
+    return (data ?? []).map((category) => category.name);
+  },
+
+  async createCategory(name: string): Promise<string> {
+    const { data, error } = await supabase
+      .from("product_categories")
+      .insert({ name })
+      .select("name")
+      .single();
+
+    if (error) throw error;
+    return data.name;
+  },
+
   async createProduct(productData: {
     product_code: string;
     product_name: string;

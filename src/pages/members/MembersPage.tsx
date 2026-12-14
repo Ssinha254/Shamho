@@ -2,24 +2,15 @@ import React, { useMemo, useState } from "react";
 import { PageHeader } from "../../components/shared/PageHeader";
 import { FormInput } from "../../components/forms/FormInput";
 import { FormSelect } from "../../components/forms/FormSelect";
-import { Plus, Search, Pencil, Trash2 } from "lucide-react";
+import { Plus, Search, Pencil, Trash2, Upload } from "lucide-react";
 import { LoadingSkeleton } from "../../components/shared/LoadingSkeleton";
 import { useMembers } from "../../hooks";
 import { membersService } from "../../services/members.service";
 import { exportToExcel } from "../../utils/export";
+import { MemberImportPanel } from "./MemberImportPanel";
+import type { MemberImport } from "../../utils/member-import";
 
-type MemberFormState = {
-  member_code: string;
-  name: string;
-  mobile: string;
-  village: string;
-  member_type: string;
-  shares: number;
-  credit_limit: number;
-  outstanding: number;
-};
-
-const emptyForm: MemberFormState = {
+const emptyForm: MemberImport = {
   member_code: "",
   name: "",
   mobile: "",
@@ -34,13 +25,15 @@ export const MembersPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
   const [balanceFilter, setBalanceFilter] = useState("");
+  const [importOpen, setImportOpen] = useState(false);
+  const [importedCount, setImportedCount] = useState(0);
   const [createOpen, setCreateOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [selectionMode, setSelectionMode] = useState(false);
   const membersQuery = useMembers();
   const { data: members = [], isLoading, error } = membersQuery;
-  const [form, setForm] = useState<MemberFormState>(emptyForm);
+  const [form, setForm] = useState<MemberImport>(emptyForm);
 
   const filteredMembers = useMemo(
     () =>
@@ -98,10 +91,10 @@ export const MembersPage: React.FC = () => {
           member_type: form.member_type,
           shares: form.shares,
           outstanding: form.outstanding,
-        } as any);
+        });
         alert("Member updated");
       } else {
-        await membersService.createMember(form as any);
+        await membersService.createMember(form);
         alert("Member created");
       }
       setCreateOpen(false);
@@ -223,6 +216,17 @@ export const MembersPage: React.FC = () => {
               </button>
             )}
             <button
+              type="button"
+              className="btn-secondary flex items-center gap-2"
+              onClick={() => {
+                setImportedCount(0);
+                setImportOpen(true);
+              }}
+            >
+              <Upload size={16} />
+              Import Excel
+            </button>
+            <button
               className="btn-primary flex items-center gap-2"
               onClick={openCreate}
             >
@@ -232,6 +236,23 @@ export const MembersPage: React.FC = () => {
           </>
         }
       />
+
+      {importOpen && (
+        <MemberImportPanel
+          existingCodes={members.map((member) => member.member_code)}
+          onClose={() => setImportOpen(false)}
+          onImported={(count) => {
+            setImportOpen(false);
+            setImportedCount(count);
+            void membersQuery.refetch();
+          }}
+        />
+      )}
+      {importedCount > 0 && (
+        <p role="status" className="text-sm text-success">
+          Imported {importedCount} {importedCount === 1 ? "member" : "members"}.
+        </p>
+      )}
 
       <div className="card">
         <div className="mb-4 grid gap-3 md:grid-cols-4">
@@ -435,7 +456,10 @@ export const MembersPage: React.FC = () => {
                   ]}
                   value={form.member_type}
                   onChange={(e) =>
-                    setForm({ ...form, member_type: e.target.value })
+                    setForm({
+                      ...form,
+                      member_type: e.target.value as MemberImport["member_type"],
+                    })
                   }
                 />
                 <FormInput

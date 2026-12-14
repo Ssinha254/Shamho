@@ -60,6 +60,7 @@ const parseDeliveryMeta = (remarks: string | null) => {
 type MemberRow = {
   member_id: string;
   member_name: string;
+  member_code: string;
 };
 
 type TechnicianRow = {
@@ -106,13 +107,14 @@ const enrichTransactions = (
   technicians: TechnicianRow[],
 ): Transaction[] => {
   const memberMap = new Map(
-    members.map((member) => [member.member_id, member.member_name]),
+    members.map((member) => [member.member_id, member]),
   );
   const technicianMap = new Map(
     technicians.map((tech) => [tech.technician_id, tech.technician_name]),
   );
 
   return rows.map((row) => {
+    const member = memberMap.get(row.member_id);
     const deliveryMeta = parseDeliveryMeta(row.remarks);
     const recordedTechnicianName = getRemarkValue(row.remarks, "techname");
 
@@ -120,7 +122,8 @@ const enrichTransactions = (
       id: row.transaction_id,
       bill_no: row.transaction_code,
       member_id: row.member_id,
-      member_name: memberMap.get(row.member_id) || "Unknown Member",
+      member_name: member?.member_name || "Unknown Member",
+      member_code: member?.member_code,
       technician_id: row.technician_id || "",
       technician_name:
         recordedTechnicianName ||

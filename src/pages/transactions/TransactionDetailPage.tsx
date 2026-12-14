@@ -1,4 +1,5 @@
 import React from "react";
+import { BillPdfButton } from "./BillPdfButton";
 import { useParams, useNavigate } from "react-router-dom";
 import { useTransactionDetails, useTransactions } from "../../hooks";
 import { PageHeader } from "../../components/shared/PageHeader";
@@ -89,6 +90,7 @@ export const TransactionDetailPage: React.FC = () => {
         description={`Details for transaction ${tx?.transaction_code || ""}`}
         action={
           <div className="flex gap-2">
+            {id && !isLoading && <BillPdfButton transactionId={id} />}
             <button className="btn-primary" onClick={() => navigate(-1)}>
               Back
             </button>

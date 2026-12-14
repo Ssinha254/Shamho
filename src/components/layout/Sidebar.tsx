@@ -11,6 +11,7 @@ import {
   BarChart3,
   Wrench,
   MapPin,
+  ScrollText,
 } from "lucide-react";
 import { cn } from "../../utils/format";
 import { useAuth } from "../../providers/AuthProvider";
@@ -39,6 +40,7 @@ const navItems: NavItem[] = [
   { label: "Analytics", path: "/analytics", icon: <BarChart3 size={20} /> },
   { label: "Technicians", path: "/technicians", icon: <Wrench size={20} /> },
   { label: "Locations", path: "/locations", icon: <MapPin size={20} /> },
+  { label: "Logs", path: "/logs", icon: <ScrollText size={20} /> },
 ];
 
 export const Sidebar: React.FC = () => {
@@ -94,13 +96,7 @@ export const Sidebar: React.FC = () => {
       </nav>
 
       <div className="border-t border-white/10 p-6">
-        <div className="rounded-2xl bg-white/10 p-4">
-          <p className="text-xs uppercase tracking-[0.25em] text-white/50">
-            Workspace
-          </p>
-          <p className="mt-2 text-sm font-medium text-white">Operations hub</p>
-          <p className="mt-1 text-xs text-white/60">© 2024 SHAMHO</p>
-        </div>
+        <p className="text-xs text-white/60">© 2024 SHAMHO</p>
       </div>
     </div>
   );

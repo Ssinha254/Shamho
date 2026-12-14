@@ -8,6 +8,7 @@ import { LandingPage } from "../pages/landing/LandingPage";
 import { LoginPage } from "../pages/auth/LoginPage";
 import { DashboardPage } from "../pages/dashboard/DashboardPage";
 import { MembersPage } from "../pages/members/MembersPage";
+import { LogsPage } from "../pages/activity/LogsPage";
 import { ProductsPage } from "../pages/products/ProductsPage";
 import { InventoryPage } from "../pages/inventory/InventoryPage";
 import { TransactionsPage } from "../pages/transactions/TransactionsPage";
@@ -171,6 +172,18 @@ export const AppRoutes: React.FC = () => {
                       redirectTo="/login"
                     >
                       <LocationDetailPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/logs"
+                  element={
+                    <ProtectedRoute
+                      allowedRoles={["ADMIN"]}
+                      redirectByRole={{ TECHNICIAN: "/locations" }}
+                      redirectTo="/login"
+                    >
+                      <LogsPage />
                     </ProtectedRoute>
                   }
                 />

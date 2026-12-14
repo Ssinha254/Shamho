@@ -59,6 +59,7 @@ export interface Location {
 }
 
 export interface Transaction {
+  member_code?: string;
   id: string;
   bill_no: string;
   member_id: string;

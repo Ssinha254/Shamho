@@ -1,4 +1,5 @@
 import React from "react";
+import { BillPdfButton } from "./BillPdfButton";
 import { useNavigate } from "react-router-dom";
 import { PageHeader } from "../../components/shared/PageHeader";
 import { FormInput } from "../../components/forms/FormInput";
@@ -341,6 +342,7 @@ export const TransactionsPage: React.FC = () => {
                         >
                           <Eye size={15} />
                         </button>
+                        <BillPdfButton transactionId={transaction.id} compact />
                         {transaction.delivery_status === "DELIVERY_PENDING" && (
                           <button
                             type="button"

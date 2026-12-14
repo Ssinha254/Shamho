@@ -1,5 +1,6 @@
 import { supabase } from "../lib/supabase";
 import type { Member } from "../types";
+import type { MemberImport } from "../utils/member-import";
 import { clearReferenceDataCache } from "./reference-data.service";
 
 type MemberRow = {
@@ -26,6 +27,17 @@ const mapMember = (row: MemberRow): Member => ({
   outstanding: row.outstanding_amount || 0,
   created_at: row.joined_at || "",
   is_active: row.is_active ?? true,
+});
+
+const memberInsert = (member: Partial<MemberImport>) => ({
+  member_code: member.member_code,
+  member_name: member.name,
+  mobile: member.mobile || null,
+  village: member.village,
+  member_type: member.member_type,
+  share_count: member.shares,
+  credit_limit: member.credit_limit,
+  outstanding_amount: member.outstanding,
 });
 
 export const membersService = {
@@ -69,37 +81,23 @@ export const membersService = {
   },
 
   async createMember(
-    memberData: Partial<Member> & {
-      mobile?: string | null;
-      credit_limit?: number | null;
-      member_code?: string;
-      name?: string;
-      village?: string;
-      member_type?: string;
-      shares?: number;
-      outstanding?: number;
-    },
+    memberData: Partial<MemberImport>,
   ): Promise<Member> {
     const { data, error } = await supabase
       .from("members")
-      .insert([
-        {
-          member_code: memberData.member_code,
-          member_name: memberData.name,
-          mobile: memberData.mobile || null,
-          village: memberData.village,
-          member_type: memberData.member_type,
-          share_count: memberData.shares,
-          credit_limit: memberData.credit_limit,
-          outstanding_amount: memberData.outstanding,
-        },
-      ])
+      .insert(memberInsert(memberData))
       .select()
       .single();
 
     if (error) throw error;
     clearReferenceDataCache();
     return mapMember(data as MemberRow);
+  },
+
+  async importMembers(members: MemberImport[]): Promise<void> {
+    const { error } = await supabase.from("members").insert(members.map(memberInsert));
+    if (error) throw error;
+    clearReferenceDataCache();
   },
 
   async updateMember(id: string, updates: Partial<Member>): Promise<Member> {

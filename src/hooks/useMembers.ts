@@ -30,7 +30,7 @@ export const useCreateMember = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (memberData) => membersService.createMember(memberData),
+    mutationFn: membersService.createMember,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["members"] });
     },

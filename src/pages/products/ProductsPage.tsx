@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PageHeader } from "../../components/shared/PageHeader";
 import { FormInput } from "../../components/forms/FormInput";
 import { FormSelect } from "../../components/forms/FormSelect";
@@ -32,6 +33,55 @@ export const ProductsPage: React.FC = () => {
   const productsQuery = useProducts();
   const { data: products = [], isLoading, error } = productsQuery;
   const [form, setForm] = useState<ProductFormState>(emptyForm);
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const [categoryName, setCategoryName] = useState("");
+  const [categoryError, setCategoryError] = useState("");
+  const [savingCategory, setSavingCategory] = useState(false);
+  const queryClient = useQueryClient();
+  const categoriesQuery = useQuery({
+    queryKey: ["product-categories"],
+    queryFn: productsService.getCategories,
+  });
+  const categories = [...new Set([
+    ...(categoriesQuery.data ?? []),
+    ...products.map((product) => product.category).filter((name): name is string => Boolean(name)),
+  ])].sort((first, second) => first.localeCompare(second));
+  const categoryOptions = categories.map((name) => ({ value: name, label: name }));
+
+  const closeCategory = () => {
+    setCategoryOpen(false);
+    setCategoryName("");
+    setCategoryError("");
+  };
+
+  const addCategory = async () => {
+    const name = categoryName.trim();
+    if (!name || savingCategory) return;
+    if (categories.some((category) => category.trim().toLowerCase() === name.toLowerCase())) {
+      setCategoryError("This category already exists.");
+      return;
+    }
+
+    setSavingCategory(true);
+    setCategoryError("");
+    try {
+      const created = await productsService.createCategory(name);
+      queryClient.setQueryData<string[]>(["product-categories"], (current) => [
+        ...(current ?? []),
+        created,
+      ]);
+      void queryClient.invalidateQueries({ queryKey: ["product-categories"] });
+      setForm((current) => ({ ...current, product_category: created }));
+      closeCategory();
+    } catch (failure) {
+      const error = failure as { code?: string; message?: string };
+      setCategoryError(error.code === "23505" ? "This category already exists." :
+        error.message || "The category could not be saved.");
+      if (error.code === "23505") void categoriesQuery.refetch();
+    } finally {
+      setSavingCategory(false);
+    }
+  };
 
   const filteredProducts = useMemo(
     () =>
@@ -56,12 +106,14 @@ export const ProductsPage: React.FC = () => {
     filteredIds.every((id) => selectedIds.includes(id));
 
   const openCreate = () => {
+    closeCategory();
     setEditingId(null);
     setForm(emptyForm);
     setCreateOpen(true);
   };
 
   const openEdit = (product: (typeof products)[number]) => {
+    closeCategory();
     setEditingId(product.id);
     setForm({
       product_code: product.product_code,
@@ -229,14 +281,7 @@ export const ProductsPage: React.FC = () => {
           <FormSelect
             options={[
               { value: "", label: "All Categories" },
-              ...Array.from(
-                new Set(
-                  products.map((product) => product.category).filter(Boolean),
-                ),
-              ).map((category) => ({
-                value: category as string,
-                label: category as string,
-              })),
+              ...categoryOptions,
             ]}
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
@@ -380,13 +425,14 @@ export const ProductsPage: React.FC = () => {
 
       {createOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-          <div className="w-full max-w-2xl border border-border bg-white p-6 shadow-2xl">
+          <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto border border-border bg-white p-6 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-lg font-semibold text-text">
                 {editingId ? "Edit Product" : "Add Product"}
               </h3>
               <button
                 className="btn-secondary text-sm"
+                disabled={savingCategory}
                 onClick={() => setCreateOpen(false)}
               >
                 Close
@@ -412,13 +458,55 @@ export const ProductsPage: React.FC = () => {
                 />
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <FormInput
-                  label="Category"
-                  value={form.product_category}
-                  onChange={(e) =>
-                    setForm({ ...form, product_category: e.target.value })
-                  }
-                />
+                <div className="space-y-2">
+                  <FormSelect
+                    aria-label="Category"
+                    label="Category"
+                    placeholder="Select a category"
+                    options={categoryOptions}
+                    value={form.product_category}
+                    onChange={(e) =>
+                      setForm({ ...form, product_category: e.target.value })
+                    }
+                  />
+                  {categoriesQuery.isError && (
+                    <p role="alert" className="text-sm text-danger">Could not load saved categories.</p>
+                  )}
+                  {categoryOpen ? (
+                    <>
+                      <FormInput
+                        aria-label="New category name"
+                        placeholder="Category name"
+                        value={categoryName}
+                        maxLength={100}
+                        disabled={savingCategory}
+                        onChange={(e) => {
+                          setCategoryName(e.target.value);
+                          setCategoryError("");
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            void addCategory();
+                          }
+                        }}
+                      />
+                      {categoryError && <p role="alert" className="text-sm text-danger">{categoryError}</p>}
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" className="btn-secondary" disabled={!categoryName.trim() || savingCategory} onClick={addCategory}>
+                          {savingCategory ? "Saving…" : "Save category"}
+                        </button>
+                        <button type="button" className="btn-secondary" disabled={savingCategory} onClick={closeCategory}>
+                          Cancel category
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <button type="button" className="btn-secondary flex items-center gap-2" onClick={() => setCategoryOpen(true)}>
+                      <Plus size={16} /> Add category
+                    </button>
+                  )}
+                </div>
                 <FormInput
                   label="Unit"
                   value={form.unit}
@@ -429,11 +517,12 @@ export const ProductsPage: React.FC = () => {
                 <button
                   type="button"
                   className="btn-secondary"
+                  disabled={savingCategory}
                   onClick={() => setCreateOpen(false)}
                 >
                   Cancel
                 </button>
-                <button type="submit" className="btn-primary">
+                <button type="submit" className="btn-primary" disabled={savingCategory}>
                   {editingId ? "Update Product" : "Save Product"}
                 </button>
               </div>
