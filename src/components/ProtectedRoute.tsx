@@ -6,7 +6,7 @@ import type { UserRole } from "../types";
 interface ProtectedRouteProps {
   children: React.ReactNode;
   requiredRole?: UserRole;
-  allowedRoles?: UserRole[];
+  allowedRoles?: readonly UserRole[];
   redirectTo?: string;
   redirectByRole?: Partial<Record<UserRole, string>>;
 }

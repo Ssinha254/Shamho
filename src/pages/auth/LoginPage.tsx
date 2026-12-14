@@ -34,7 +34,7 @@ export const LoginPage: React.FC = () => {
 
     try {
       await login(data.email, data.password);
-      navigate("/dashboard");
+      navigate("/app", { replace: true });
     } catch (error) {
       setApiError(
         error instanceof Error

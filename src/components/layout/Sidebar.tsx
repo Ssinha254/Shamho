@@ -1,60 +1,15 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import shamhoLogo from "../../assets/Shamho Logo.jpeg";
-import {
-  LayoutDashboard,
-  Users,
-  Package,
-  Warehouse,
-  ShoppingCart,
-  Zap,
-  BarChart3,
-  Wrench,
-  MapPin,
-  ScrollText,
-} from "lucide-react";
 import { cn } from "../../utils/format";
 import { useAuth } from "../../providers/AuthProvider";
-
-interface NavItem {
-  label: string;
-  path: string;
-  icon: React.ReactNode;
-}
-
-const navItems: NavItem[] = [
-  {
-    label: "Dashboard",
-    path: "/dashboard",
-    icon: <LayoutDashboard size={20} />,
-  },
-  { label: "Members", path: "/members", icon: <Users size={20} /> },
-  { label: "Inventory", path: "/inventory", icon: <Warehouse size={20} /> },
-  { label: "Products", path: "/products", icon: <Package size={20} /> },
-  {
-    label: "Transactions",
-    path: "/transactions",
-    icon: <ShoppingCart size={20} />,
-  },
-  { label: "AI Records", path: "/ai-records", icon: <Zap size={20} /> },
-  { label: "Analytics", path: "/analytics", icon: <BarChart3 size={20} /> },
-  { label: "Technicians", path: "/technicians", icon: <Wrench size={20} /> },
-  { label: "Locations", path: "/locations", icon: <MapPin size={20} /> },
-  { label: "Logs", path: "/logs", icon: <ScrollText size={20} /> },
-];
+import { getNavigation } from "./navigation";
 
 export const Sidebar: React.FC = () => {
   const location = useLocation();
   const { user } = useAuth();
 
-  const visibleNavItems =
-    user?.role === "TECHNICIAN"
-      ? navItems.filter(
-          (item) => item.path === "/locations" || item.path === "/ai-records",
-        )
-      : user?.role === "ADMIN"
-        ? navItems
-        : [];
+  const visibleNavItems = getNavigation(user?.role);
 
   return (
     <div className="fixed left-0 top-0 z-40 flex h-screen w-64 flex-col overflow-y-auto border-r border-white/10 bg-primary-dark/95 text-white shadow-2xl backdrop-blur-xl">

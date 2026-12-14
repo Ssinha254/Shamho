@@ -26,6 +26,7 @@ export const Topbar: React.FC<TopbarProps> = ({ onMenuClick }) => {
     <div className="flex h-16 items-center justify-between px-4 sm:px-6 text-text">
       <div className="flex flex-1 items-center gap-4">
         <button
+          aria-label="Open menu"
           onClick={onMenuClick}
           className="rounded-lg p-2 transition-colors hover:bg-black/5 lg:hidden"
         >
@@ -54,7 +55,7 @@ export const Topbar: React.FC<TopbarProps> = ({ onMenuClick }) => {
               <p className="max-w-40 truncate text-sm font-medium text-text">
                 {user?.email}
               </p>
-              <p className="text-xs text-text-secondary">{user?.role}</p>
+              <p className="text-xs text-text-secondary">{user?.role === "WORKER" ? "Worker" : user?.role}</p>
             </div>
           </button>
 

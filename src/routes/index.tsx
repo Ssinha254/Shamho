@@ -19,18 +19,16 @@ import { TechniciansPage } from "../pages/technicians/TechniciansPage";
 import { LocationsPage } from "../pages/locations/LocationsPage";
 import LocationDetailPage from "../pages/locations/LocationDetailPage";
 
+const homeByRole = { ADMIN: "/dashboard", TECHNICIAN: "/locations", WORKER: "/inventory" };
+const membersAndInventoryRoles = ["ADMIN", "WORKER"] as const;
+
 const RoleHomeRedirect: React.FC = () => {
   const { user } = useAuth();
 
-  if (user?.role === "TECHNICIAN") {
-    return <Navigate to="/locations" replace />;
-  }
-
-  if (user?.role === "ADMIN") {
-    return <Navigate to="/dashboard" replace />;
-  }
-
-  return <Navigate to="/login" replace />;
+  const home = user && user.role in homeByRole
+    ? homeByRole[user.role as keyof typeof homeByRole]
+    : "/login";
+  return <Navigate to={home} replace />;
 };
 
 export const AppRoutes: React.FC = () => {
@@ -50,7 +48,7 @@ export const AppRoutes: React.FC = () => {
                   element={
                     <ProtectedRoute
                       allowedRoles={["ADMIN"]}
-                      redirectByRole={{ TECHNICIAN: "/locations" }}
+                      redirectByRole={homeByRole}
                       redirectTo="/login"
                     >
                       <DashboardPage />
@@ -61,8 +59,8 @@ export const AppRoutes: React.FC = () => {
                   path="/members"
                   element={
                     <ProtectedRoute
-                      allowedRoles={["ADMIN"]}
-                      redirectByRole={{ TECHNICIAN: "/locations" }}
+                      allowedRoles={membersAndInventoryRoles}
+                      redirectByRole={homeByRole}
                       redirectTo="/login"
                     >
                       <MembersPage />
@@ -74,7 +72,7 @@ export const AppRoutes: React.FC = () => {
                   element={
                     <ProtectedRoute
                       allowedRoles={["ADMIN"]}
-                      redirectByRole={{ TECHNICIAN: "/locations" }}
+                      redirectByRole={homeByRole}
                       redirectTo="/login"
                     >
                       <ProductsPage />
@@ -85,8 +83,8 @@ export const AppRoutes: React.FC = () => {
                   path="/inventory"
                   element={
                     <ProtectedRoute
-                      allowedRoles={["ADMIN"]}
-                      redirectByRole={{ TECHNICIAN: "/locations" }}
+                      allowedRoles={membersAndInventoryRoles}
+                      redirectByRole={homeByRole}
                       redirectTo="/login"
                     >
                       <InventoryPage />
@@ -98,7 +96,7 @@ export const AppRoutes: React.FC = () => {
                   element={
                     <ProtectedRoute
                       allowedRoles={["ADMIN"]}
-                      redirectByRole={{ TECHNICIAN: "/locations" }}
+                      redirectByRole={homeByRole}
                       redirectTo="/login"
                     >
                       <TransactionsPage />
@@ -110,7 +108,7 @@ export const AppRoutes: React.FC = () => {
                   element={
                     <ProtectedRoute
                       allowedRoles={["ADMIN"]}
-                      redirectByRole={{ TECHNICIAN: "/locations" }}
+                      redirectByRole={homeByRole}
                       redirectTo="/login"
                     >
                       <TransactionDetailPage />
@@ -122,7 +120,7 @@ export const AppRoutes: React.FC = () => {
                   element={
                     <ProtectedRoute
                       allowedRoles={["ADMIN"]}
-                      redirectByRole={{ TECHNICIAN: "/locations" }}
+                      redirectByRole={homeByRole}
                       redirectTo="/login"
                     >
                       <AIRecordsPage />
@@ -134,7 +132,7 @@ export const AppRoutes: React.FC = () => {
                   element={
                     <ProtectedRoute
                       allowedRoles={["ADMIN"]}
-                      redirectByRole={{ TECHNICIAN: "/locations" }}
+                      redirectByRole={homeByRole}
                       redirectTo="/login"
                     >
                       <AnalyticsPage />
@@ -146,7 +144,7 @@ export const AppRoutes: React.FC = () => {
                   element={
                     <ProtectedRoute
                       allowedRoles={["ADMIN"]}
-                      redirectByRole={{ TECHNICIAN: "/locations" }}
+                      redirectByRole={homeByRole}
                       redirectTo="/login"
                     >
                       <TechniciansPage />
@@ -158,6 +156,7 @@ export const AppRoutes: React.FC = () => {
                   element={
                     <ProtectedRoute
                       allowedRoles={["ADMIN", "TECHNICIAN"]}
+                      redirectByRole={homeByRole}
                       redirectTo="/login"
                     >
                       <LocationsPage />
@@ -169,6 +168,7 @@ export const AppRoutes: React.FC = () => {
                   element={
                     <ProtectedRoute
                       allowedRoles={["ADMIN", "TECHNICIAN"]}
+                      redirectByRole={homeByRole}
                       redirectTo="/login"
                     >
                       <LocationDetailPage />
@@ -180,13 +180,14 @@ export const AppRoutes: React.FC = () => {
                   element={
                     <ProtectedRoute
                       allowedRoles={["ADMIN"]}
-                      redirectByRole={{ TECHNICIAN: "/locations" }}
+                      redirectByRole={homeByRole}
                       redirectTo="/login"
                     >
                       <LogsPage />
                     </ProtectedRoute>
                   }
                 />
+                <Route path="/app" element={<RoleHomeRedirect />} />
                 <Route path="/" element={<RoleHomeRedirect />} />
                 <Route path="*" element={<RoleHomeRedirect />} />
               </Routes>

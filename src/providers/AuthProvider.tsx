@@ -13,6 +13,7 @@ const normalizeRole = (rawRole: unknown): UserRole => {
   const normalized = rawRole.toUpperCase().replace(/[\s-]+/g, "_");
   const allowedRoles: UserRole[] = [
     "ADMIN",
+    "WORKER",
     "TECHNICIAN",
     "WAREHOUSE_WORKER",
     "AI_TECHNICIAN",

@@ -66,6 +66,33 @@ Deno.serve(async (req) => {
       );
     }
 
+    const supabase = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { persistSession: false },
+    });
+
+    const token = req.headers.get("Authorization")?.match(/^Bearer (.+)$/i)?.[1];
+    if (!token) {
+      return new Response(JSON.stringify({ error: "Sign in to send a delivery code." }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+    if (authError || !user) {
+      return new Response(JSON.stringify({ error: "Sign in to send a delivery code." }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const role = user.app_metadata.role;
+    if (typeof role === "string" && role.trim().toUpperCase() === "WORKER") {
+      return new Response(JSON.stringify({ error: "Workers can only manage members and inventory." }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     if (!twilioAccountSid || !twilioAuthToken || !twilioFromNumber) {
       return new Response(
         JSON.stringify({ error: "Missing Twilio credentials" }),
@@ -75,10 +102,6 @@ Deno.serve(async (req) => {
         },
       );
     }
-
-    const supabase = createClient(supabaseUrl, serviceRoleKey, {
-      auth: { persistSession: false },
-    });
 
     const { data: transaction, error: transactionError } = await supabase
       .from("transactions")

@@ -1,5 +1,6 @@
 export type UserRole =
   | "ADMIN"
+  | "WORKER"
   | "TECHNICIAN"
   | "WAREHOUSE_WORKER"
   | "AI_TECHNICIAN"

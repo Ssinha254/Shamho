@@ -447,6 +447,9 @@ export const InventoryPage: React.FC = () => {
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <FormSelect
                     label="Product"
+                    aria-label="Product"
+                    placeholder="Select a product"
+                    required
                     options={products.map((product) => ({
                       value: product.id,
                       label: `${product.product_code} - ${product.name}`,
@@ -458,6 +461,9 @@ export const InventoryPage: React.FC = () => {
                   />
                   <FormSelect
                     label="Location"
+                    aria-label="Location"
+                    placeholder="Select a location"
+                    required
                     options={locations.map((location) => ({
                       value: location.id,
                       label: location.location_code,

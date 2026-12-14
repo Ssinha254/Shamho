@@ -11,6 +11,17 @@ Set `app_metadata.role` to `ADMIN` on existing administrators through a trusted 
 operation and have them sign in again so the new claim is in their session. Supabase requires this
 server-controlled claim to create categories and read the activity logs.
 
+## Worker sign-in and readable logs
+
+After the categories and activity migration, apply
+[the Worker access migration](supabase/migrations/20261214153000_worker_access_and_readable_logs.sql)
+and redeploy the `send-delivery-otp` Edge Function alongside the frontend.
+
+Create or update the worker's Supabase Auth account using a trusted admin operation with
+`app_metadata.role` set to `WORKER`. Have the worker sign in again after changing an existing account.
+Workers land on Inventory and can manage Members and Inventory. The inventory form reads product and
+location options, and administrators can see the worker's changes in Logs.
+
 ## Current live schema used by the app
 
 Use these exact names in frontend queries and RPCs:
